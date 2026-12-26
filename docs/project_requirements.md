@@ -107,6 +107,15 @@ tutorial, with independent analytical extensions planned.
 Reference:
 https://github.com/DataWithBaraa/sql-data-warehouse-project
 
+## Source System Integration
+
+The following diagram illustrates the relationships
+between CRM and ERP source tables, identifying the
+business keys and transformations required for
+data integration.
+
+![Source System Relationships](docs/source_relationships.png)
+
 ## Author
 
 Malhar Vala
