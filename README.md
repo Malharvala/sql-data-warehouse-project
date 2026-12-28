@@ -1,34 +1,18 @@
 # SQL Server Data Warehouse & Sales Analytics
 
+**18,429 sales lines worth 8,654,683 had no matching product version.** The audit traced 18,410 lines to orders placed before the first recorded version of the product. The remaining 19 had missing or invalid order dates.
+
+[View the SQL audit](tests/product_match_audit.sql) · [Read the full findings](docs/business_insights.md)
+
+The audit and the product report agreed on both the line count and the sales total. All 18,429 lines still count toward revenue. Their costs remain unknown, so the report withholds gross profit and margin for the affected group.
+
+## Three-layer warehouse architecture
+
+![Six CRM and ERP files flow through Bronze for raw data, Silver for cleaning and Gold for the sales star schema.](docs/data_architecture.png)
+
 **Malhar Vala** · SQL Server 2017+ · T-SQL · SQL Server Management Studio
 
-How much revenue comes from repeat buyers? Which best-selling products earn less per sales dollar than their peers? This project combines six CRM and ERP extracts into a sales warehouse and uses SQL to investigate customer retention, revenue growth and product profitability.
-
-[Business insights](docs/business_insights.md) · [Data catalog](docs/data_catalog.md) · [Reporting views](analytics/06_reporting_views.sql) · [Quality checks](tests/)
-
-## Findings from the sales extract
-
-| Finding | Evidence | Decision |
-|---|---|---|
-| Repeat purchases drive sales | 6,864 of 18,473 buyers contributed 77.01% of eligible sales through 28 January 2014. | Test a win-back campaign against a holdout group. |
-| Product history limits profitability analysis | 18,410 sales lines predate the first recorded product version. Another 19 lack a valid order date. | Keep those sales visible and withhold unsupported cost estimates. |
-| The product report preserves unassigned sales | The [SSMS audit](tests/product_match_audit.sql) and report agreed on 18,429 lines worth 8,654,683. | Track both figures after each refresh. |
-
-## From source files to business decisions
-
-```mermaid
-flowchart TD
-    A["CRM · customers, products, sales"] --> C["Bronze · six source tables"]
-    B["ERP · demographics, locations, categories"] --> C
-    C --> D["Silver · clean records and align keys"]
-    D --> E["Gold · customer and product dimensions"]
-    D --> F["Gold · sales lines"]
-    E --> F
-    F --> G["Customer segments and repeat purchases"]
-    F --> H["Product performance and margins"]
-    G --> I["Business insights in Markdown"]
-    H --> I
-```
+[Data catalog](docs/data_catalog.md) · [Reporting views](analytics/06_reporting_views.sql) · [Quality checks](tests/)
 
 | Layer | What happens | What to verify |
 |---|---|---|
@@ -50,6 +34,8 @@ A product can have several costs over its lifetime. Applying today's cost to an 
 The product report combines versions by category ID and product number. It withholds gross profit when any line lacks usable cost, quantity or sales amount. This keeps missing costs from appearing as zero-cost sales.
 
 ## Explore the analysis
+
+Through 28 January 2014, 6,864 of 18,473 eligible buyers placed more than one order. These buyers accounted for **77.01% of eligible sales**. The customer analysis suggests testing a win-back campaign against a holdout group.
 
 | Business question | SQL |
 |---|---|
