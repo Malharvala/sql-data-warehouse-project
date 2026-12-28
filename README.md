@@ -89,10 +89,10 @@ ORDER BY sales DESC, segment;
 Use SQL Server 2017 or later and SSMS. Run complete scripts in order so SSMS processes the `GO` batch separators. Use a development instance where you can create database objects and perform bulk imports.
 
 > [!WARNING]
-> Inspect `scripts/init_database.sql` before running it. A reset version containing `DROP DATABASE` deletes the existing warehouse. Skip initialization on a configured database. Bronze and Silver loads replace existing table contents.
+> Use the additive setup below. The original `scripts/init_database.sql` drops the entire existing database. The Bronze DDL also drops tables, and both refresh procedures replace existing rows. Use a development instance and skip table creation on an existing installation.
 
-1. **Prepare the sources.** Locate the three CRM and three ERP CSVs in `source_crm` and `source_erp`. Set the import paths in the Bronze loader to locations readable by SQL Server on the database host.
-2. **Initialize once.** Create `DataWarehouse` and the `bronze`, `silver` and `gold` schemas. Use the initialization script only on a disposable instance if it contains a database reset.
+1. **Prepare the sources.** Download [the tutorial datasets](https://github.com/DataWithBaraa/sql-data-warehouse-project/tree/main/01_datasets). Keep `source_crm` and `source_erp` together. In `scripts/bronze/stored_procedure.sql`, replace the machine-specific prefix before those folders in all six imports. Give the SQL Server service account read access. The standalone `load_bronze.sql` is an alternative loader and is unnecessary for this procedure-based workflow.
+2. **Initialize once.** Run [setup_warehouse.sql](scripts/setup_warehouse.sql) to create the database and any missing schemas. Stop if setup reports an error. It leaves existing tables and data in place.
 3. **Load Bronze.** On first setup, run [ddl_bronze.sql](scripts/bronze/ddl_bronze.sql) and install [stored_procedure.sql](scripts/bronze/stored_procedure.sql) with your local paths. The DDL drops existing Bronze tables. Execute `EXEC bronze.load_bronze;` in `DataWarehouse`. Check all six source counts before continuing.
 4. **Refresh Silver.** Run the table definitions in [scripts/silver](scripts/silver/) and install [proc_load_silver.sql](scripts/silver/proc_load_silver.sql). Run `EXEC silver.load_silver @preview = 1;` to inspect staged counts. Then run `EXEC silver.load_silver;` and review the Silver checks. Preview does not exercise target writes.
 5. **Build Gold.** Run [ddl_gold.sql](scripts/gold/ddl_gold.sql), followed by the [Gold checks](tests/quality_checks_gold.sql). Investigate duplicate keys and unresolved matches before relying on the joins.

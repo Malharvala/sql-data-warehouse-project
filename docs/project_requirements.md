@@ -44,8 +44,8 @@ The warehouse will integrate data from two source systems.
 ### Data Scope
 
 - Focus on the latest available state of the source data.
-- Historical tracking of dimension changes is outside
-  the initial project scope.
+- Preserve effective dates supplied for product versions. Match sales to versions using the order date.
+- Keep sales without a unique valid version visible for reconciliation.
 
 ## 4. Data Warehouse Architecture
 
@@ -102,7 +102,8 @@ questions related to the following areas.
 ## 8. Acknowledgements
 
 This project follows Data With Baraa's SQL Data Warehouse
-tutorial, with independent analytical extensions planned.
+tutorial. The analysis includes customer cohorts, historical product matching,
+report reconciliation and a Markdown export.
 
 Reference:
 https://github.com/DataWithBaraa/sql-data-warehouse-project
@@ -114,7 +115,7 @@ between CRM and ERP source tables, identifying the
 business keys and transformations required for
 data integration.
 
-![Source System Relationships](docs/source_relationships.png)
+![Source System Relationships](source_relationships.png)
 
 ## Author
 
